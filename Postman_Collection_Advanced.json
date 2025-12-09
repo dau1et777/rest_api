@@ -1,0 +1,387 @@
+{
+  "info": {
+    "name": "REST API Posts - Advanced",
+    "description": "Полная коллекция тестов для REST API управления постами с переменными и тестами",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "1. Get All Posts",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"Status code is 200\", function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "",
+              "pm.test(\"Response is JSON\", function () {",
+              "    pm.response.to.be.json;",
+              "});",
+              "",
+              "pm.test(\"Response has correct structure\", function () {",
+              "    var jsonData = pm.response.json();",
+              "    pm.expect(jsonData).to.have.property('message');",
+              "    pm.expect(jsonData).to.have.property('count');",
+              "    pm.expect(jsonData).to.have.property('posts');",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{base_url}}/posts",
+          "protocol": "http",
+          "host": ["{{base_url}}"],
+          "path": ["posts"]
+        },
+        "description": "Получение всех постов"
+      },
+      "response": []
+    },
+    {
+      "name": "2. Get Post by ID",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"Status code is 200\", function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "",
+              "pm.test(\"Post has correct structure\", function () {",
+              "    var jsonData = pm.response.json();",
+              "    pm.expect(jsonData.post).to.have.all.keys('id', 'title', 'content', 'author');",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{base_url}}/posts/{{post_id}}",
+          "protocol": "http",
+          "host": ["{{base_url}}"],
+          "path": ["posts", "{{post_id}}"]
+        },
+        "description": "Получение одного поста по ID"
+      },
+      "response": []
+    },
+    {
+      "name": "3. Create Post",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"Status code is 201\", function () {",
+              "    pm.response.to.have.status(201);",
+              "});",
+              "",
+              "pm.test(\"Post created successfully\", function () {",
+              "    var jsonData = pm.response.json();",
+              "    pm.expect(jsonData.message).to.include('создан');",
+              "});",
+              "",
+              "pm.test(\"Save post ID for next requests\", function () {",
+              "    var jsonData = pm.response.json();",
+              "    pm.environment.set('created_post_id', jsonData.post.id);",
+              "    pm.environment.set('post_id', jsonData.post.id);",
+              "});"
+            ]
+          }
+        },
+        {
+          "listen": "prerequest",
+          "script": {
+            "exec": [
+              "// Генерируем уникальное имя для поста",
+              "var timestamp = new Date().getTime();",
+              "pm.environment.set('post_title', 'Пост ' + timestamp);",
+              "pm.environment.set('post_content', 'Содержание поста от ' + new Date());"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json",
+            "type": "text"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"title\": \"{{post_title}}\",\n  \"content\": \"{{post_content}}\",\n  \"author\": \"Тестер\"\n}"
+        },
+        "url": {
+          "raw": "{{base_url}}/posts",
+          "protocol": "http",
+          "host": ["{{base_url}}"],
+          "path": ["posts"]
+        },
+        "description": "Создание нового поста"
+      },
+      "response": []
+    },
+    {
+      "name": "4. Update Post (PUT)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"Status code is 200\", function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "",
+              "pm.test(\"Post updated successfully\", function () {",
+              "    var jsonData = pm.response.json();",
+              "    pm.expect(jsonData.post.title).to.equal('Обновленный заголовок');",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "PUT",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json",
+            "type": "text"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"title\": \"Обновленный заголовок\",\n  \"content\": \"Обновленное содержание\",\n  \"author\": \"Обновленный автор\"\n}"
+        },
+        "url": {
+          "raw": "{{base_url}}/posts/{{post_id}}",
+          "protocol": "http",
+          "host": ["{{base_url}}"],
+          "path": ["posts", "{{post_id}}"]
+        },
+        "description": "Полное обновление поста (PUT) - требует все три поля"
+      },
+      "response": []
+    },
+    {
+      "name": "5. Update Post (PATCH)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"Status code is 200\", function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "",
+              "pm.test(\"Post partially updated\", function () {",
+              "    var jsonData = pm.response.json();",
+              "    pm.expect(jsonData.post.title).to.equal('Заголовок обновлен через PATCH');",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "PATCH",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json",
+            "type": "text"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"title\": \"Заголовок обновлен через PATCH\"\n}"
+        },
+        "url": {
+          "raw": "{{base_url}}/posts/{{post_id}}",
+          "protocol": "http",
+          "host": ["{{base_url}}"],
+          "path": ["posts", "{{post_id}}"]
+        },
+        "description": "Частичное обновление поста (PATCH) - обновляет только переданные поля"
+      },
+      "response": []
+    },
+    {
+      "name": "6. Delete Post",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"Status code is 200\", function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "",
+              "pm.test(\"Post deleted successfully\", function () {",
+              "    var jsonData = pm.response.json();",
+              "    pm.expect(jsonData.message).to.include('удален');",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "DELETE",
+        "header": [],
+        "url": {
+          "raw": "{{base_url}}/posts/{{post_id}}",
+          "protocol": "http",
+          "host": ["{{base_url}}"],
+          "path": ["posts", "{{post_id}}"]
+        },
+        "description": "Удаление поста"
+      },
+      "response": []
+    },
+    {
+      "name": "7. Verify Post Deleted (404)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"Status code is 404\", function () {",
+              "    pm.response.to.have.status(404);",
+              "});",
+              "",
+              "pm.test(\"Error message correct\", function () {",
+              "    var jsonData = pm.response.json();",
+              "    pm.expect(jsonData.error).to.equal('Пост не найден');",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{base_url}}/posts/{{post_id}}",
+          "protocol": "http",
+          "host": ["{{base_url}}"],
+          "path": ["posts", "{{post_id}}"]
+        },
+        "description": "Проверка что пост удален (ожидается 404)"
+      },
+      "response": []
+    },
+    {
+      "name": "ERROR TEST - Missing Required Field",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"Status code is 400\", function () {",
+              "    pm.response.to.have.status(400);",
+              "});",
+              "",
+              "pm.test(\"Error message about missing fields\", function () {",
+              "    var jsonData = pm.response.json();",
+              "    pm.expect(jsonData.error).to.include('Обязательны');",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json",
+            "type": "text"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"title\": \"Пост без автора\",\n  \"content\": \"Содержание\"\n}"
+        },
+        "url": {
+          "raw": "{{base_url}}/posts",
+          "protocol": "http",
+          "host": ["{{base_url}}"],
+          "path": ["posts"]
+        },
+        "description": "Тест ошибки - отсутствуют обязательные поля (должен вернуть 400)"
+      },
+      "response": []
+    },
+    {
+      "name": "ERROR TEST - Non-existent Post",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"Status code is 404\", function () {",
+              "    pm.response.to.have.status(404);",
+              "});",
+              "",
+              "pm.test(\"Error message correct\", function () {",
+              "    var jsonData = pm.response.json();",
+              "    pm.expect(jsonData.error).to.equal('Пост не найден');",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{base_url}}/posts/99999",
+          "protocol": "http",
+          "host": ["{{base_url}}"],
+          "path": ["posts", "99999"]
+        },
+        "description": "Тест ошибки - пост не найден (должен вернуть 404)"
+      },
+      "response": []
+    }
+  ],
+  "variable": [
+    {
+      "key": "base_url",
+      "value": "http://localhost:3000",
+      "type": "string"
+    },
+    {
+      "key": "post_id",
+      "value": "1",
+      "type": "string"
+    },
+    {
+      "key": "created_post_id",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "post_title",
+      "value": "Новый пост",
+      "type": "string"
+    },
+    {
+      "key": "post_content",
+      "value": "Содержание нового поста",
+      "type": "string"
+    }
+  ]
+}
